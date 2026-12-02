@@ -1,10 +1,18 @@
 # dev-research-skills
 
-[English edition](README.md)
+Developer Research Skills 让技术调研自然地发生在你和编程助手规划项目的过程中。像平时一样描述你想做什么。只要目标、输入和预期输出足够清楚，助手就能在架构定案前主动提出值得调查的问题，找出可以借鉴的论文方法、可以复用的开源组件或 Agent 技能。你无需事先知道该搜什么，也不用专门发起检索。
 
-## dev-research-skills 是什么？
+[English version](./README.md)
 
-dev-research-skills 帮你在动手开发前回答三个问题，用已有研究、成熟项目和可复用工具，设计一套可行、高效的系统。
+## 在项目里如何使用
+
+> 我想开发一个短剧自动剪辑系统。用户上传一集短剧，系统把里面最吸引人的一段剪出来。
+
+一个直观的方案是给台词打分，再围绕得分最高的那句剪一段。但如果真正的高光是两人重逢时，一个人认出老朋友的那个眼神呢？在这个例子里，`using-dev-research` 把这个设计问题交给 `paper-finding`，找到 HIVE 论文。作者结合画面和对白识别高光，再围绕高光选择片段的开头和结尾。[Wang 等，EMNLP 2025 Industry Track](https://aclanthology.org/2025.emnlp-industry.185/)
+
+你可以用同一集剪两版来检验这个思路。一版按台词得分截取，另一版保留前面铺垫的那句话和认出对方时的无声反应。没看过这一集的人，能看懂谁认出了谁吗？助手还可以用 `tool-finding` 寻找能输出时间戳的开源镜头检测工具，让原型直接复用这部分能力。
+
+## 助手可以调研哪些设计问题？
 
 | 开发时的问题 | 技能交付什么 |
 | --- | --- |
@@ -14,15 +22,11 @@ dev-research-skills 帮你在动手开发前回答三个问题，用已有研究
 
 `tool-finding` 和 `skill-finding` 只推荐 GitHub Star 数已核实且至少为 10,000 的项目。技能按实际存放其 `SKILL.md` 的仓库计算。如果没有符合条件的项目，报告会明确说明本轮没有推荐。
 
-安装后，在项目对话中把目标、输入、预期输出和约束告诉 `using-dev-research`，也可以直接点名一个检索技能。
-
-> 我要在 CPU 上做本地文档搜索。输入一句查询，输出按相关性排序的文档 ID。哪种检索流程有实验依据？相近项目怎样拆分建索引和查询？有没有可直接接入的搜索组件，以及能帮我写回归测试的 Agent 技能？
-
 检索技能会给出中文报告，附上原始来源、方案比较和待验证项。在 v1.1.1 的案例中，BEIR 论文给出了检索质量与延迟的对照，Pyserini 提供了索引模块的设计参考，SQLite FTS5 通过了本地排序验证。测试技能则核对到了具体文件、依赖和许可。[查看验证案例与可复跑示例](docs/local-search-case.md)
 
 ## 从 GitHub 安装与更新
 
-选择你实际使用的编程助手。除 Kimi 的会话命令和 Cursor 的界面操作外，下面的命令都在终端执行。含 `&&` 的一行适用于 Bash、zsh 或 PowerShell 7。安装后在项目中新开会话，试试上面的请求。三个检索技能需要 Python 3.11 或更高版本。
+选择你实际使用的编程助手。除 Kimi 的会话命令和 Cursor 的界面操作外，下面的命令都在终端执行。含 `&&` 的一行适用于 Bash、zsh 或 PowerShell 7。安装后在项目中新开会话，试试上面的短剧剪辑需求。三个检索技能需要 Python 3.11 或更高版本。
 
 | 编程助手 | 安装 | 更新 |
 | --- | --- | --- |
@@ -51,7 +55,7 @@ gh release download --repo kentozzh/dev-research-skills --pattern cursor.zip --c
 
 1. 从下表下载你的编程助手对应的 ZIP。每个包都包含四个技能，运行检索脚本需要 Python 3.11 或更高版本。
 2. 将 ZIP 直接解压到**使用技能的项目根目录**，保留包内的隐藏目录。例如，Claude Code 解压后应能找到 `你的项目/.claude/skills/tool-finding/SKILL.md`。
-3. 在该项目中新开一个助手会话，试试上面的示例请求。
+3. 在该项目中新开一个助手会话，试试上面的短剧剪辑需求。
 
 | 宿主及官方指南 | 下载 ZIP | 解压后的项目目录 |
 | --- | --- | --- |
@@ -70,6 +74,8 @@ v1.1.1 ZIP 已在 Windows 的 Kimi Code 2.6.3 新会话中实测。此前已验�
 
 ## 技能一览
 
+`using-dev-research` 根据当前待定的设计问题选择检索技能。如果论文证据和已有实现都可能影响方案，它会同时调查两者。助手会把来源、取舍和待验证的问题带回设计讨论。三个专业检索技能均输出中文报告，列出候选排序和各项要求的证据。
+
 | 技能 | 适用场景 |
 | --- | --- |
 | `using-dev-research` | 项目目标已经明确，需要判断哪些设计问题值得调研。 |
@@ -77,7 +83,7 @@ v1.1.1 ZIP 已在 Windows 的 Kimi Code 2.6.3 新会话中实测。此前已验�
 | `skill-finding` | 寻找适合指定宿主和工作流的 Agent 技能。 |
 | `paper-finding` | 核对方法或架构的实验证据，了解适用条件和局限。 |
 
-在 Codex 中也可以用 `$dev-research-skill:tool-finding` 显式选择技能。
+如果已经知道需要哪个专业技能，也可以直接点名。例如，在 Codex 中使用 `$dev-research-skill:tool-finding`。
 
 ## 从源码构建
 
@@ -133,15 +139,15 @@ Agent 记录需求约束、阅读来源并引用证据作出评价。Python 核�
 ```json
 {
   "skill": "tool-finding",
-  "raw_request": "为 Windows 选择 PDF 文本提取工具",
-  "hard_constraints": { "offline": "文档必须保留在本机" }
+  "raw_request": "为短剧剪辑系统寻找镜头检测工具",
+  "hard_constraints": { "timestamps": "返回每个镜头的起止时间" }
 }
 ```
 
 ```powershell
-.\.venv\Scripts\python.exe -m finder_core prepare --request request.json --run-dir .runs/pdf
-.\.venv\Scripts\python.exe -m finder_core rank --run-dir .runs/pdf
-.\.venv\Scripts\python.exe -m finder_core report --run-dir .runs/pdf --format markdown
+.\.venv\Scripts\python.exe -m finder_core prepare --request request.json --run-dir .runs/shots
+.\.venv\Scripts\python.exe -m finder_core rank --run-dir .runs/shots
+.\.venv\Scripts\python.exe -m finder_core report --run-dir .runs/shots --format markdown
 ```
 
 此示例从空候选池开始。要给自己的候选排序，请在 `rank` 前用 `import` 导入观察批次，再用 `assess` 提交评价。需要补充在线资料时可使用 `discover` 和 `enrich`。输入格式和来源覆盖范围见[数据契约](docs/contracts.md)及[论文来源指南](docs/paper-providers.md)。

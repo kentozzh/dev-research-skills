@@ -1,10 +1,18 @@
 # dev-research-skills
 
-[Chinese edition](README-zh.md)
+Developer Research Skills brings research into the planning conversation with your coding agent. Describe what you want to build as you normally would. Once the goal, input, and expected output are clear, the agent can spot an open design question and bring back a published approach, an open-source component, or a reusable agent skill before you settle on an architecture. You don’t have to know what to search for or ask the agent to look it up.
 
-## What is dev-research-skills?
+[Chinese version](./README-zh.md)
 
-dev-research-skills helps you design a feasible, efficient system by answering three questions before you build it.
+## What this looks like in a project
+
+> I want to build an automatic editor for short dramas. A user uploads an episode and gets a clip of its most compelling moment.
+
+A first design might score lines of dialogue and cut around the highest-scoring line. But what if the highlight is someone silently recognizing an old friend? In this example, `using-dev-research` routes the question to `paper-finding`, which surfaces HIVE. The paper combines visual cues and dialogue to identify highlights, then chooses the opening and ending around each one. [Wang et al., EMNLP 2025 Industry Track](https://aclanthology.org/2025.emnlp-industry.185/)
+
+That gives the developer a concrete choice to test. On one episode, compare the dialogue-based cut with a cut that keeps the setup line and the silent reaction. Can a viewer who has never seen the episode tell who recognized whom? The agent can also use `tool-finding` to look for a shot detector that already returns timestamps, so the prototype can reuse that part.
+
+## Which design questions can the agent investigate?
 
 | Design question | What the skills bring back |
 | --- | --- |
@@ -14,15 +22,11 @@ dev-research-skills helps you design a feasible, efficient system by answering t
 
 `tool-finding` and `skill-finding` only recommend projects with at least 10,000 verified GitHub stars. For a skill, the count belongs to the repository containing its `SKILL.md`. If no match reaches the threshold, the report returns no recommendations.
 
-After installation, give `using-dev-research` your goal, inputs, expected outputs and constraints in a project chat. You can also name a specialist directly.
-
-> I'm building local document search on a CPU. Given a text query, I need ranked document IDs. Which retrieval design has been evaluated? How does a similar project separate indexing from queries? Can I reuse a search component and an agent skill for regression tests?
-
 The finders return Chinese reports with original sources, comparisons and remaining checks. In the v1.1.1 example, the paper supplied a quality–latency comparison, Pyserini showed the index boundary, and an independent local check exercised SQLite FTS5. The testing skill was reviewed at source level. [Worked example and reproducible check](docs/local-search-case.md)
 
 ## Install and update from GitHub
 
-Choose your coding agent below. Run the commands in a terminal, except for Kimi's chat command and Cursor's UI. Lines containing `&&` work in Bash, zsh, or PowerShell 7. After installation, open a fresh project session and try the request above. The three finders require Python 3.11 or later.
+Choose your coding agent below. Run the commands in a terminal, except for Kimi's chat command and Cursor's UI. Lines containing `&&` work in Bash, zsh, or PowerShell 7. After installation, open a fresh project session and try the short-drama prompt above. The three finders require Python 3.11 or later.
 
 | Coding agent | Install | Update |
 | --- | --- | --- |
@@ -51,7 +55,7 @@ To download and extract manually, follow these steps.
 
 1. Download the ZIP for your coding agent below. Each ZIP contains all four skills. The bundled finder scripts require Python 3.11 or later.
 2. Extract the ZIP directly into **the root of the project where you use the agent**. Keep the hidden directory from the archive. For Claude Code, for example, you should see `your-project/.claude/skills/tool-finding/SKILL.md`.
-3. Open a fresh agent session in that project and try the example above.
+3. Open a fresh agent session in that project and try the short-drama prompt above.
 
 | Host and official guide | Download ZIP | Directory in your project |
 | --- | --- | --- |
@@ -70,6 +74,8 @@ The v1.1.1 ZIP was tested in a fresh Kimi Code 2.6.3 session on Windows. Earlier
 
 ## Included skills
 
+`using-dev-research` chooses the specialists that can inform the decision at hand. When both a paper and an existing implementation could change the plan, it uses both routes. The agent brings the findings back to the design discussion with sources, tradeoffs, and what still needs testing. Each specialist produces a Chinese report with ranked candidates and evidence for individual requirements.
+
 | Skill | When to use it |
 | --- | --- |
 | `using-dev-research` | Your goal is clear and you need to decide which design questions deserve outside research. |
@@ -77,7 +83,7 @@ The v1.1.1 ZIP was tested in a fresh Kimi Code 2.6.3 session on Windows. Earlier
 | `skill-finding` | You want an agent skill that fits a particular host and workflow. |
 | `paper-finding` | You want experimental evidence for a method or architecture and need to understand its limits. |
 
-In Codex you can also select a skill explicitly with `$dev-research-skill:tool-finding`.
+If you already know which specialist you want, you can select it explicitly. For example, in Codex use `$dev-research-skill:tool-finding`.
 
 ## Build from source
 
@@ -133,15 +139,15 @@ For an offline run, save this as a UTF-8 `request.json`:
 ```json
 {
   "skill": "tool-finding",
-  "raw_request": "Choose a PDF text extractor for Windows",
-  "hard_constraints": { "offline": "Documents must stay on the device" }
+  "raw_request": "Find a shot detector for the short-drama editor",
+  "hard_constraints": { "timestamps": "Return the start and end time of each shot" }
 }
 ```
 
 ```powershell
-.\.venv\Scripts\python.exe -m finder_core prepare --request request.json --run-dir .runs/pdf
-.\.venv\Scripts\python.exe -m finder_core rank --run-dir .runs/pdf
-.\.venv\Scripts\python.exe -m finder_core report --run-dir .runs/pdf --format markdown
+.\.venv\Scripts\python.exe -m finder_core prepare --request request.json --run-dir .runs/shots
+.\.venv\Scripts\python.exe -m finder_core rank --run-dir .runs/shots
+.\.venv\Scripts\python.exe -m finder_core report --run-dir .runs/shots --format markdown
 ```
 
 This example starts with an empty candidate pool. To rank your own candidates, run `import` with an observation batch and `assess` with assessments before `rank`. Use `discover` and `enrich` when you need online sources. See the [data contracts](docs/contracts.md) and [paper provider guide](docs/paper-providers.md) for input formats and source coverage.
