@@ -25,6 +25,7 @@ PLUGIN = "dev-research-skill"
 ROUTER = "using-dev-research"
 SCHEMA = "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json"
 PLUGIN_SOURCE = Path("packaging/codex/plugin.json")
+BUYER_FILES = ("LICENSE", "README.md", "README-zh.md", "developer-research-skills-cover.png")
 ROUTER_FILES = ("SKILL.md", "references/routing.md")
 BUILD_MANIFEST = ".build-manifest.json"
 BUILD_IDENTITY = {"generator": "scripts/build_plugin.py", "name": PLUGIN}
@@ -156,6 +157,14 @@ def _validate_router(router: Path) -> list[str]:
     return errors
 
 
+def buyer_files_for_version(version: str) -> tuple[str, ...]:
+    if version in {"1.0.0", "1.1.0", "1.1.1", "1.1.2"}:
+        return ()
+    if version == "1.2.0":
+        return ("LICENSE", "README.md", "README-zh.md", "windows-offline-pdf-selection.png")
+    return BUYER_FILES
+
+
 def validate_plugin(plugin_root: Path) -> list[str]:
     """Validate a built plugin in place, including all bundled skill files."""
     root = _filesystem_path(Path(plugin_root))
@@ -164,9 +173,12 @@ def validate_plugin(plugin_root: Path) -> list[str]:
         if _is_link(root):
             return ["plugin root cannot be a linked directory"]
         files = list(_regular_files(root))
-        if {path.name for path in root.iterdir()} != {"plugin.json", BUILD_MANIFEST, "skills"}:
-            errors.append("plugin root must contain plugin.json, its build manifest and skills/")
         errors.extend(_validate_manifest(root))
+        version = _read_object(root / "plugin.json")["version"]
+        # Older managed installations can still be validated and rebuilt in place.
+        buyer_files = buyer_files_for_version(version)
+        if {path.name for path in root.iterdir()} != {"plugin.json", BUILD_MANIFEST, "skills", *buyer_files}:
+            errors.append("unexpected or missing files in plugin root")
         identity = _read_object(root / BUILD_MANIFEST)
         if identity != {**BUILD_IDENTITY, "files": _inventory(root, files)}:
             errors.append("plugin build manifest differs from packaged files")
@@ -176,8 +188,13 @@ def validate_plugin(plugin_root: Path) -> list[str]:
             errors.append("plugin must contain exactly the four named skill directories")
         for name in SKILLS:
             errors.extend(f"{name}: {error}" for error in validate_bundle(skills / name))
+            if buyer_files:
+                if (skills / name / "LICENSE").read_bytes() != (root / "LICENSE").read_bytes():
+                    errors.append(f"{name}: license differs from plugin license")
+                if _read_object(skills / name / "manifest.json")["core_version"] != version:
+                    errors.append(f"{name}: core version differs from plugin version")
         errors.extend(_validate_router(skills / ROUTER))
-    except (OSError, ValueError, AttributeError, yaml.YAMLError) as exc:
+    except (OSError, ValueError, KeyError, TypeError, AttributeError, yaml.YAMLError) as exc:
         errors.append(f"invalid plugin: {exc}")
     return errors
 
@@ -193,7 +210,11 @@ def _stage_plugin(source: Path, staged: Path) -> None:
     for relative in ("finder_core", *(f"skills/{name}" for name in SKILLS)):
         list(_regular_files(_require_local(source, Path(relative))))
     plugin_manifest = _require_local(source, PLUGIN_SOURCE)
+    for name in BUYER_FILES:
+        _require_local(source, Path(name))
     build_skills(source, staged / "skills")
+    for name in BUYER_FILES:
+        shutil.copyfile(source / name, staged / name)
     shutil.copyfile(plugin_manifest, staged / "plugin.json")
     for relative in ROUTER_FILES:
         source_file = _require_local(source, Path("skills") / ROUTER / relative)

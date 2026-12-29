@@ -7,6 +7,7 @@ from urllib.parse import quote, urlsplit
 from .contracts import Candidate, Evidence, RankedReport
 from .evidence import checked_source, supports_assessment_subject
 from .providers._paper import arxiv, doi, doi_url
+from .report_language import ReportText
 from .skill_inventory import candidate_skill_path
 from .validation import reportable_url
 
@@ -161,19 +162,19 @@ def build_source_index(report: RankedReport) -> list[dict]:
     return rows
 
 
-def source_line(row):
+def source_line(row, tr=ReportText("zh")):
     links = row["links"]
-    parts = [markdown_link(ROLES[x["role"]], x["url"]) + "（" + STATUS[x["access_status"]] + "）" for x in links]
+    parts = [markdown_link(tr(ROLES[x["role"]]), x["url"]) + tr("（") + tr(STATUS[x["access_status"]]) + tr("）") for x in links]
     if not links or all(x["role"] == "discovery" for x in links):
-        parts.append("原链待核实")
+        parts.append(tr("原链待核实"))
     return " ".join(parts)
 
 
-def source_appendix(rows):
-    lines = ["", "### 全候选来源", ""]
+def source_appendix(rows, tr=ReportText("zh")):
+    lines = ["", tr("### 全候选来源"), ""]
     for row in rows:
         title = re.sub(r"([\\\[\]*_`<>|])", r"\\\1", row["name"]).replace("\n", " ").replace("\r", " ")
-        lines.append(f"- {title}（{DISPOSITIONS[row['disposition']]}） {source_line(row)}")
+        lines.append(tr("- {0}（{1}） {2}", title, tr(DISPOSITIONS[row['disposition']]), source_line(row, tr)))
     if not rows:
-        lines.append("本轮检索范围及限制见上文，候选池为空。")
+        lines.append(tr("本轮检索范围及限制见上文，候选池为空。"))
     return "\n".join(lines)

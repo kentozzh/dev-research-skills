@@ -1,13 +1,14 @@
 """Build a project skills ZIP for a coding agent. Extract it at the project root."""
 import argparse
+import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 if __package__:
-    from .build_plugin import PLUGIN, ROUTER, SKILLS, validate_plugin
+    from .build_plugin import PLUGIN, ROUTER, SKILLS, buyer_files_for_version, validate_plugin
 else:
-    from build_plugin import PLUGIN, ROUTER, SKILLS, validate_plugin
+    from build_plugin import PLUGIN, ROUTER, SKILLS, buyer_files_for_version, validate_plugin
 
 
 PROJECT_ROOTS = {
@@ -33,6 +34,8 @@ def build_archive(plugin: Path, output: Path, host: str = "codex") -> Path:
     errors = validate_plugin(plugin)
     if errors:
         raise ValueError("\n".join(errors))
+    if not (plugin / "LICENSE").is_file():
+        raise ValueError("This plugin predates bundled licensing. Package it with its original release builder.")
 
     prefix = PROJECT_ROOTS[host]
     skills = plugin / "skills"
@@ -40,9 +43,12 @@ def build_archive(plugin: Path, output: Path, host: str = "codex") -> Path:
     with TemporaryDirectory(dir=output.parent) as staging:
         archive = Path(staging) / "project.zip"
         with ZipFile(archive, "w") as bundle:
-            license_file = Path(__file__).resolve().parents[1] / "LICENSE"
+            docs = f"{prefix.split('/')[0]}/dev-research-skills"
+            version = json.loads((plugin / "plugin.json").read_bytes())["version"]
+            for name in buyer_files_for_version(version):
+                bundle.writestr(ZipInfo(f"{docs}/{name}"), (plugin / name).read_bytes(), ZIP_DEFLATED)
             bundle.writestr(ZipInfo(f"{prefix}/dev-research-skills-LICENSE.txt"),
-                            license_file.read_bytes(), ZIP_DEFLATED)
+                            (plugin / "LICENSE").read_bytes(), ZIP_DEFLATED)
             for file in sorted(skills.rglob("*")):
                 if file.is_file():
                     entry = f"{prefix}/{file.relative_to(skills).as_posix()}"

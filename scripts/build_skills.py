@@ -78,6 +78,7 @@ def build_skills(source_root: Path, output_root: Path) -> list[Path]:
         for name in SKILLS:
             bundle = staging / name
             _copy_public(source_root / "skills" / name, bundle, {".md"})
+            shutil.copyfile(source_root / "LICENSE", bundle / "LICENSE")
             _copy_public(core, bundle / "scripts/finder_core", {".py", ".json", ".md"})
             (bundle / "scripts/finder.py").write_text(LAUNCHER, encoding="utf-8", newline="\n")
             files = {path.relative_to(bundle).as_posix(): hashlib.sha256(path.read_bytes()).hexdigest()

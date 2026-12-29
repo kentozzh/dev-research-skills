@@ -1,8 +1,10 @@
-# dev-research-skills
+# Developer Research Skills
 
 Developer Research Skills 让技术调研自然地发生在你和编程助手规划项目的过程中。像平时一样描述你想做什么。只要目标、输入和预期输出足够清楚，助手就能在架构定案前主动提出值得调查的问题，找出可以借鉴的论文方法、可以复用的开源组件或 Agent 技能。你无需事先知道该搜什么，也不用专门发起检索。
 
 [English version](./README.md)
+
+![在规划时开展调研：从短剧高光剪辑需求、HIVE 论文，到保留铺垫和无声反应的剪辑建议](./developer-research-skills-cover.png)
 
 ## 在项目里如何使用
 
@@ -22,7 +24,7 @@ Developer Research Skills 让技术调研自然地发生在你和编程助手规
 
 `tool-finding` 和 `skill-finding` 只推荐 GitHub Star 数已核实且至少为 10,000 的项目。技能按实际存放其 `SKILL.md` 的仓库计算。如果没有符合条件的项目，报告会明确说明本轮没有推荐。
 
-检索技能会给出中文报告，附上原始来源、方案比较和待验证项。在 v1.1.1 的案例中，BEIR 论文给出了检索质量与延迟的对照，Pyserini 提供了索引模块的设计参考，SQLite FTS5 通过了本地排序验证。测试技能则核对到了具体文件、依赖和许可。[查看验证案例与可复跑示例](docs/local-search-case.md)
+检索技能会用你指定的语言撰写报告，附上原始来源、方案比较和待验证项。在 v1.1.1 的案例中，BEIR 论文给出了检索质量与延迟的对照，Pyserini 提供了索引模块的设计参考，SQLite FTS5 通过了本地排序验证。测试技能则核对到了具体文件、依赖和许可。[查看验证案例与可复跑示例](docs/local-search-case.md)
 
 ## 从 GitHub 安装与更新
 
@@ -68,13 +70,13 @@ gh release download --repo kentozzh/dev-research-skills --pattern cursor.zip --c
 | [Qwen Code](https://qwenlm.github.io/qwen-code-docs/en/users/features/skills/) | [qwen-code.zip](https://github.com/kentozzh/dev-research-skills/releases/latest/download/qwen-code.zip) | `.qwen/skills/` |
 | [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/skill/skill-filesystem/README.md) | [deepseek-harness.zip](https://github.com/kentozzh/dev-research-skills/releases/latest/download/deepseek-harness.zip) | `.dsh/skills/` |
 
-**Kimi Code 用户**将 v1.1.1 ZIP 解压到项目根目录，在该目录启动 `kimi`，即可在新会话中试用 `/skill:using-dev-research`。
+**Kimi Code 用户**将 ZIP 解压到 Git 项目根目录，在该目录启动 `kimi`，即可在新会话中试用 `/skill:using-dev-research`。
 
 v1.1.1 ZIP 已在 Windows 的 Kimi Code 2.6.3 新会话中实测。此前已验证 OpenCode、Pi、Qwen Code 和 DeepSeek Harness 能调用技能，Codex 和 Claude Code 能发现技能。Cursor 的会话调用仍待验证。[v1.1.1 发布说明](https://github.com/kentozzh/dev-research-skills/releases/tag/v1.1.1) · [v1.1.0 宿主实测记录](docs/v1.1.0-host-checks.md)
 
 ## 技能一览
 
-`using-dev-research` 根据当前待定的设计问题选择检索技能。如果论文证据和已有实现都可能影响方案，它会同时调查两者。助手会把来源、取舍和待验证的问题带回设计讨论。三个专业检索技能均输出中文报告，列出候选排序和各项要求的证据。
+`using-dev-research` 根据当前待定的设计问题选择检索技能。如果论文证据和已有实现都可能影响方案，它会同时调查两者。助手会把来源、取舍和待验证的问题带回设计讨论。从 v1.3.0 起，三个专业检索技能优先用你指定的语言撰写报告，默认跟随对话语言。原始标题和直接引文保留原文。离线 Markdown 渲染支持英文和简体中文，详见[报告语言设置](docs/contracts.md#report-language)。
 
 | 技能 | 适用场景 |
 | --- | --- |

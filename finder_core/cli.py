@@ -95,6 +95,7 @@ def _parser():
             command.add_argument("--ids", required=True, help="JSON array, or a JSON file containing an array")
         if name == "report":
             command.add_argument("--format", choices=("markdown", "json"), default="markdown")
+            command.add_argument("--language", help="Override the offline Markdown language (en or zh)")
             command.add_argument("--output")
         if name == "venue-stats":
             command.add_argument("--manifest", help="Typed complete CohortManifest JSON")
@@ -200,7 +201,7 @@ def _execute(args):
             return 4, {"reason": "Ranking does not match the canonical current run"}
         if "venue_statistics" in report.provenance:
             validate_venue_statistics(state, report.provenance["venue_statistics"])
-        rendered = render_report(report, args.format)
+        rendered = render_report(report, args.format, args.language)
         if args.output:
             Path(args.output).write_text(rendered, encoding="utf-8")
             return 0, {"output": str(Path(args.output).absolute())}

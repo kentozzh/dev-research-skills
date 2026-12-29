@@ -1,8 +1,10 @@
-# dev-research-skills
+# Developer Research Skills
 
 Developer Research Skills brings research into the planning conversation with your coding agent. Describe what you want to build as you normally would. Once the goal, input, and expected output are clear, the agent can spot an open design question and bring back a published approach, an open-source component, or a reusable agent skill before you settle on an architecture. You don’t have to know what to search for or ask the agent to look it up.
 
 [Chinese version](./README-zh.md)
+
+![Research while you plan: a short-drama editor, the HIVE paper, and a cut that keeps the silent reaction](./developer-research-skills-cover.png)
 
 ## What this looks like in a project
 
@@ -22,7 +24,7 @@ That gives the developer a concrete choice to test. On one episode, compare the 
 
 `tool-finding` and `skill-finding` only recommend projects with at least 10,000 verified GitHub stars. For a skill, the count belongs to the repository containing its `SKILL.md`. If no match reaches the threshold, the report returns no recommendations.
 
-The finders return Chinese reports with original sources, comparisons and remaining checks. In the v1.1.1 example, the paper supplied a quality–latency comparison, Pyserini showed the index boundary, and an independent local check exercised SQLite FTS5. The testing skill was reviewed at source level. [Worked example and reproducible check](docs/local-search-case.md)
+The finders return reports in your preferred language with original sources, comparisons and remaining checks. In the v1.1.1 example, the paper supplied a quality–latency comparison, Pyserini showed the index boundary, and an independent local check exercised SQLite FTS5. The testing skill was reviewed at source level. [Worked example and reproducible check](docs/local-search-case.md)
 
 ## Install and update from GitHub
 
@@ -68,13 +70,13 @@ To download and extract manually, follow these steps.
 | [Qwen Code](https://qwenlm.github.io/qwen-code-docs/en/users/features/skills/) | [qwen-code.zip](https://github.com/kentozzh/dev-research-skills/releases/latest/download/qwen-code.zip) | `.qwen/skills/` |
 | [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/skill/skill-filesystem/README.md) | [deepseek-harness.zip](https://github.com/kentozzh/dev-research-skills/releases/latest/download/deepseek-harness.zip) | `.dsh/skills/` |
 
-**Kimi Code:** Extract the v1.1.1 ZIP into your project root and start `kimi` there. In the new session, try `/skill:using-dev-research`.
+**Kimi Code:** Extract the ZIP into your Git project root and start `kimi` there. In the new session, try `/skill:using-dev-research`.
 
 The v1.1.1 ZIP was tested in a fresh Kimi Code 2.6.3 session on Windows. Earlier checks covered skill invocation in OpenCode, Pi, Qwen Code, and DeepSeek Harness, and skill discovery in Codex and Claude Code. Cursor session verification is pending. [v1.1.1 release notes](https://github.com/kentozzh/dev-research-skills/releases/tag/v1.1.1) · [v1.1.0 host checks](docs/v1.1.0-host-checks.md)
 
 ## Included skills
 
-`using-dev-research` chooses the specialists that can inform the decision at hand. When both a paper and an existing implementation could change the plan, it uses both routes. The agent brings the findings back to the design discussion with sources, tradeoffs, and what still needs testing. Each specialist produces a Chinese report with ranked candidates and evidence for individual requirements.
+`using-dev-research` chooses the specialists that can inform the decision at hand. When both a paper and an existing implementation could change the plan, it uses both routes. The agent brings the findings back to the design discussion with sources, tradeoffs, and what still needs testing. In v1.3.0, all three specialists use the language you request or, by default, the language of your conversation. Original titles and quotations stay in their source language. The offline Markdown renderer supports English and Simplified Chinese. See [report language settings](docs/contracts.md#report-language).
 
 | Skill | When to use it |
 | --- | --- |

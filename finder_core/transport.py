@@ -18,6 +18,7 @@ from urllib.error import HTTPError
 from urllib.parse import parse_qsl, urlencode, urljoin, urlsplit, urlunsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
+from . import __version__
 from .cache import CacheEntry, FileCache, SECRET_ENV, SECRET_KEYS, public_url, redact_text
 from .contracts import Policy, ProviderLimit
 
@@ -311,7 +312,7 @@ class HttpClient:
             cached = None
         if cached is not None:
             return HttpResult(cached.status, cached.payload, cached.source_url, cached.saved_at, from_cache=True)
-        headers = {"User-Agent": "dev-research-skills/1.0 (read-only research)", "Accept": "application/json"}
+        headers = {"User-Agent": f"dev-research-skills/{__version__} (read-only research)", "Accept": "application/json"}
         if provider == "github":
             headers["X-GitHub-Api-Version"] = "2026-03-10"
         if credential:

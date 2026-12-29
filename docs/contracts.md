@@ -1,9 +1,25 @@
 # Finder contracts, schema 1.0 / policy 1.0
 
 `finder_core/contracts.py` is the shared source of truth. It provides Python 3.11+
-dataclasses for all three skills. `finder_core.__version__` is `1.0.0`; the JSON
-schema and scoring policy each use version `1.0`. Distributed copies must be
+dataclasses for all three skills. The package release is recorded in
+`finder_core.__version__`. The JSON schema and scoring policy each use version `1.0`. Distributed copies must be
 generated from this shared source rather than edited independently.
+
+## Report language
+
+The coding agent records the user's requested output language in
+`preferences.report_language` as a language tag (for example `en`, `zh-CN`
+or `fr`). If no language was explicitly requested, the agent uses the
+language of the request in its conversational context. The same selection
+applies to the response and to any requested file export. Keep original
+titles, evidence excerpts, links and identifiers intact.
+
+The offline Markdown renderer supports English and Simplified Chinese.
+For older runs without a language preference, it selects between the two
+using the original request text. Pass `report --language en` or
+`report --language zh` to override a single rendering. For other languages
+and writing variants, the agent uses `report --format json` to compose the
+final localized report from the same ranked evidence.
 
 ## JSON boundary and errors
 
